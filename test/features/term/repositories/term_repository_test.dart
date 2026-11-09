@@ -48,9 +48,8 @@ void main() {
         'should return success result when service returns valid output',
         () async {
           // arrange
-          when(
-            mockTerminalService.executeCommand(any),
-          ).thenAnswer((_) async => 'hello world');
+          when(mockTerminalService.executeCommand(any))
+              .thenAnswer((_) async => 'hello world');
 
           // act
           final result = await repository.executeCommand('echo hello world');
@@ -60,18 +59,16 @@ void main() {
           expect(result.exitCode, equals(0));
           expect(result.output, equals('hello world'));
           expect(result.errorMessage, isNull);
-          verify(
-            mockTerminalService.executeCommand('echo hello world'),
-          ).called(1);
+          verify(mockTerminalService.executeCommand('echo hello world'))
+              .called(1);
         },
       );
 
       test('should return error result with exitCode 1 '
           'when service output starts with "Erro:"', () async {
         // arrange
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenAnswer((_) async => 'Erro: command not found');
+        when(mockTerminalService.executeCommand(any))
+            .thenAnswer((_) async => 'Erro: command not found');
 
         // act
         final result = await repository.executeCommand('invalid_cmd');
@@ -87,9 +84,8 @@ void main() {
         'should trim the error message when output starts with "Erro:"',
         () async {
           // arrange
-          when(
-            mockTerminalService.executeCommand(any),
-          ).thenAnswer((_) async => 'Erro:   spaced error   ');
+          when(mockTerminalService.executeCommand(any))
+              .thenAnswer((_) async => 'Erro:   spaced error   ');
 
           // act
           final result = await repository.executeCommand('cmd');
@@ -102,9 +98,8 @@ void main() {
       test('should return error result with exitCode -1 '
           'when service throws an Exception', () async {
         // arrange
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenThrow(Exception('permission denied'));
+        when(mockTerminalService.executeCommand(any))
+            .thenThrow(Exception('permission denied'));
 
         // act
         final result = await repository.executeCommand('sudo rm -rf /');
@@ -119,9 +114,8 @@ void main() {
         'should strip "Exception: " prefix from the error message',
         () async {
           // arrange
-          when(
-            mockTerminalService.executeCommand(any),
-          ).thenThrow(Exception('raw error'));
+          when(mockTerminalService.executeCommand(any))
+              .thenThrow(Exception('raw error'));
 
           // act
           final result = await repository.executeCommand('cmd');
@@ -134,9 +128,8 @@ void main() {
       test('should return error result with "Erro inesperado:" prefix '
           'when a non-Exception is thrown', () async {
         // arrange
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenThrow(StateError('unexpected state'));
+        when(mockTerminalService.executeCommand(any))
+            .thenThrow(StateError('unexpected state'));
 
         // act
         final result = await repository.executeCommand('cmd');
@@ -150,9 +143,8 @@ void main() {
       test('should set executedAt to a recent DateTime on success', () async {
         // arrange
         final before = DateTime.now();
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenAnswer((_) async => 'ok');
+        when(mockTerminalService.executeCommand(any))
+            .thenAnswer((_) async => 'ok');
 
         // act
         final result = await repository.executeCommand('ls');
@@ -175,9 +167,8 @@ void main() {
     group('executeCommandStream', () {
       test('should emit a single SuccessResult for a valid command', () async {
         // arrange
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenAnswer((_) async => 'stream output');
+        when(mockTerminalService.executeCommand(any))
+            .thenAnswer((_) async => 'stream output');
 
         // act
         final stream = repository.executeCommandStream('ls');
@@ -212,9 +203,8 @@ void main() {
 
       test('should emit exactly one event and then close the stream', () async {
         // arrange
-        when(
-          mockTerminalService.executeCommand(any),
-        ).thenAnswer((_) async => 'output');
+        when(mockTerminalService.executeCommand(any))
+            .thenAnswer((_) async => 'output');
 
         // act
         final events = await repository.executeCommandStream('pwd').toList();

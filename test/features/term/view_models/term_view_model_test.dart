@@ -341,9 +341,8 @@ void main() {
         'should append error message to history when repository throws',
         () async {
           // arrange
-          when(
-            mockTerminalRepository.executeCommand(any),
-          ).thenThrow(Exception('crash'));
+          when(mockTerminalRepository.executeCommand(any))
+              .thenThrow(Exception('crash'));
 
           final states = <TerminalStateModel>[];
           viewModel.addListener(() => states.add(viewModel.state));
