@@ -25,7 +25,8 @@ flowchart LR
 
 | Technology | Version |
 |------------|---------|
-| Dart SDK | ^3.13.7 |
+| Dart SDK | ^3.14.0 |
+| material_ui | ^1.11.0 |
 | cupertino_icons | ^1.0.8 |
 | get_it | ^9.3.0 |
 | go_router | ^18.0.2 |
