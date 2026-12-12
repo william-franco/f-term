@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-12
+
+- Aligned with Flutter 3.50 stable / Dart ^3.14.3 (test_version baseline).
+- Commit: :arrow_up: Align build toolchain and dependencies with Flutter 3.14 baseline.
+  - Upgraded Pub dependencies (including material_ui ^1.13.0).
+
+
 ## 2026-11-22
 
 - Linux CI E2E runs under xvfb-run for headless GitHub Actions runners.
