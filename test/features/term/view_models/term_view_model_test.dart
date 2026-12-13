@@ -2,9 +2,15 @@ import 'package:f_term/src/features/term/models/terminal_command_result_model.da
 import 'package:f_term/src/features/term/models/terminal_state_model.dart';
 import 'package:f_term/src/features/term/view_models/terminal_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../term_mocks.mocks.dart';
+import 'package:f_term/src/common/services/terminal_service.dart';
+import 'package:f_term/src/features/term/repositories/terminal_repository.dart';
+
+class MockTerminalService extends Mock implements TerminalService {}
+class MockTerminalRepository extends Mock implements TerminalRepository {}
+
+
 
 void main() {
   group('TerminalViewModel Test', () {
@@ -12,7 +18,7 @@ void main() {
     late TerminalViewModel viewModel;
 
     setUpAll(() {
-      provideDummy<TerminalCommandResultModel>(
+      registerFallbackValue(
         TerminalCommandResultModel.success(''),
       );
     });
@@ -291,7 +297,7 @@ void main() {
           'and append command + result to history', () async {
         // arrange
         when(
-          mockTerminalRepository.executeCommand(any),
+          () => mockTerminalRepository.executeCommand(any()),
         ).thenAnswer((_) async => TerminalCommandResultModel.success('hello'));
 
         final states = <TerminalStateModel>[];
@@ -319,12 +325,12 @@ void main() {
 
         // assert
         expect(notifyCount, equals(0));
-        verifyNever(mockTerminalRepository.executeCommand(any));
+        verifyNever(() => mockTerminalRepository.executeCommand(any()));
       });
 
       test('should not execute when isExecuting is already true', () async {
         // arrange — put the tab in executing state manually
-        when(mockTerminalRepository.executeCommand(any)).thenAnswer((_) async {
+        when(() => mockTerminalRepository.executeCommand(any())).thenAnswer((_) async {
           // trigger a second call while the first is running
           await viewModel.executeCommand('second');
           return TerminalCommandResultModel.success('first result');
@@ -334,14 +340,14 @@ void main() {
         await viewModel.executeCommand('first');
 
         // assert — repository called only once (second call was blocked)
-        verify(mockTerminalRepository.executeCommand(any)).called(1);
+        verify(() => mockTerminalRepository.executeCommand(any())).called(1);
       });
 
       test(
         'should append error message to history when repository throws',
         () async {
           // arrange
-          when(mockTerminalRepository.executeCommand(any))
+          when(() => mockTerminalRepository.executeCommand(any()))
               .thenThrow(Exception('crash'));
 
           final states = <TerminalStateModel>[];
@@ -360,7 +366,7 @@ void main() {
         'should display the errorMessage from an error result in history',
         () async {
           // arrange
-          when(mockTerminalRepository.executeCommand(any)).thenAnswer(
+          when(() => mockTerminalRepository.executeCommand(any())).thenAnswer(
             (_) async => TerminalCommandResultModel.error('command not found'),
           );
 
@@ -382,7 +388,7 @@ void main() {
           viewModel.addTab();
           viewModel.switchTab(1);
 
-          when(mockTerminalRepository.executeCommand(any)).thenAnswer(
+          when(() => mockTerminalRepository.executeCommand(any())).thenAnswer(
             (_) async => TerminalCommandResultModel.success('tab2 output'),
           );
 
@@ -405,7 +411,7 @@ void main() {
       test('should clear the history of the current tab', () async {
         // arrange — populate history first
         when(
-          mockTerminalRepository.executeCommand(any),
+          () => mockTerminalRepository.executeCommand(any()),
         ).thenAnswer((_) async => TerminalCommandResultModel.success('output'));
         await viewModel.executeCommand('ls');
         expect(viewModel.state.currentHistory, isNotEmpty);
@@ -433,7 +439,7 @@ void main() {
         'should only clear the active tab and leave others unchanged',
         () async {
           // arrange — populate tab 0, switch to tab 1, clear tab 1
-          when(mockTerminalRepository.executeCommand(any)).thenAnswer(
+          when(() => mockTerminalRepository.executeCommand(any())).thenAnswer(
             (_) async => TerminalCommandResultModel.success('output'),
           );
           await viewModel.executeCommand('ls'); // populates tab 0

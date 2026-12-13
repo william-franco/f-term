@@ -1,9 +1,14 @@
 import 'package:f_term/src/features/term/models/terminal_command_result_model.dart';
 import 'package:f_term/src/features/term/repositories/terminal_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../term_mocks.mocks.dart';
+import 'package:f_term/src/common/services/terminal_service.dart';
+
+class MockTerminalService extends Mock implements TerminalService {}
+class MockTerminalRepository extends Mock implements TerminalRepository {}
+
+
 
 void main() {
   group('TerminalRepository Test', () {
@@ -28,7 +33,7 @@ void main() {
         expect(result.isSuccess, isFalse);
         expect(result.exitCode, equals(-1));
         expect(result.errorMessage, equals('Comando vazio não é permitido'));
-        verifyNever(mockTerminalService.executeCommand(any));
+        verifyNever(() => mockTerminalService.executeCommand(any()));
       });
 
       test(
@@ -40,7 +45,7 @@ void main() {
           // assert
           expect(result.isSuccess, isFalse);
           expect(result.exitCode, equals(-1));
-          verifyNever(mockTerminalService.executeCommand(any));
+          verifyNever(() => mockTerminalService.executeCommand(any()));
         },
       );
 
@@ -48,7 +53,7 @@ void main() {
         'should return success result when service returns valid output',
         () async {
           // arrange
-          when(mockTerminalService.executeCommand(any))
+          when(() => mockTerminalService.executeCommand(any()))
               .thenAnswer((_) async => 'hello world');
 
           // act
@@ -59,7 +64,7 @@ void main() {
           expect(result.exitCode, equals(0));
           expect(result.output, equals('hello world'));
           expect(result.errorMessage, isNull);
-          verify(mockTerminalService.executeCommand('echo hello world'))
+          verify(() => mockTerminalService.executeCommand('echo hello world'))
               .called(1);
         },
       );
@@ -67,7 +72,7 @@ void main() {
       test('should return error result with exitCode 1 '
           'when service output starts with "Erro:"', () async {
         // arrange
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenAnswer((_) async => 'Erro: command not found');
 
         // act
@@ -84,7 +89,7 @@ void main() {
         'should trim the error message when output starts with "Erro:"',
         () async {
           // arrange
-          when(mockTerminalService.executeCommand(any))
+          when(() => mockTerminalService.executeCommand(any()))
               .thenAnswer((_) async => 'Erro:   spaced error   ');
 
           // act
@@ -98,7 +103,7 @@ void main() {
       test('should return error result with exitCode -1 '
           'when service throws an Exception', () async {
         // arrange
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenThrow(Exception('permission denied'));
 
         // act
@@ -114,7 +119,7 @@ void main() {
         'should strip "Exception: " prefix from the error message',
         () async {
           // arrange
-          when(mockTerminalService.executeCommand(any))
+          when(() => mockTerminalService.executeCommand(any()))
               .thenThrow(Exception('raw error'));
 
           // act
@@ -128,7 +133,7 @@ void main() {
       test('should return error result with "Erro inesperado:" prefix '
           'when a non-Exception is thrown', () async {
         // arrange
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenThrow(StateError('unexpected state'));
 
         // act
@@ -143,7 +148,7 @@ void main() {
       test('should set executedAt to a recent DateTime on success', () async {
         // arrange
         final before = DateTime.now();
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenAnswer((_) async => 'ok');
 
         // act
@@ -167,7 +172,7 @@ void main() {
     group('executeCommandStream', () {
       test('should emit a single SuccessResult for a valid command', () async {
         // arrange
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenAnswer((_) async => 'stream output');
 
         // act
@@ -203,7 +208,7 @@ void main() {
 
       test('should emit exactly one event and then close the stream', () async {
         // arrange
-        when(mockTerminalService.executeCommand(any))
+        when(() => mockTerminalService.executeCommand(any()))
             .thenAnswer((_) async => 'output');
 
         // act

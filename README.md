@@ -32,8 +32,7 @@ flowchart LR
 | go_router | ^18.0.2 |
 | shared_preferences | ^2.5.6 |
 | flutter_lints | ^6.0.0 |
-| build_runner | ^2.16.2 |
-| mockito | ^5.8.1 |
+| mocktail | ^1.0.4 |
 
 ## Architecture
 
@@ -67,8 +66,6 @@ src/
 ```
 
 ## Coverage
-
-flutter pub run build_runner build --delete-conflicting-outputs
 
 flutter test --coverage
 
