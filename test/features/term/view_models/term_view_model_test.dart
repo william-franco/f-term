@@ -8,9 +8,8 @@ import 'package:f_term/src/common/services/terminal_service.dart';
 import 'package:f_term/src/features/term/repositories/terminal_repository.dart';
 
 class MockTerminalService extends Mock implements TerminalService {}
+
 class MockTerminalRepository extends Mock implements TerminalRepository {}
-
-
 
 void main() {
   group('TerminalViewModel Test', () {
@@ -18,9 +17,7 @@ void main() {
     late TerminalViewModel viewModel;
 
     setUpAll(() {
-      registerFallbackValue(
-        TerminalCommandResultModel.success(''),
-      );
+      registerFallbackValue(TerminalCommandResultModel.success(''));
     });
 
     setUp(() {
@@ -330,11 +327,12 @@ void main() {
 
       test('should not execute when isExecuting is already true', () async {
         // arrange — put the tab in executing state manually
-        when(() => mockTerminalRepository.executeCommand(any())).thenAnswer((_) async {
-          // trigger a second call while the first is running
-          await viewModel.executeCommand('second');
-          return TerminalCommandResultModel.success('first result');
-        });
+        when(() => mockTerminalRepository.executeCommand(any()))
+            .thenAnswer((_) async {
+              // trigger a second call while the first is running
+              await viewModel.executeCommand('second');
+              return TerminalCommandResultModel.success('first result');
+            });
 
         // act
         await viewModel.executeCommand('first');

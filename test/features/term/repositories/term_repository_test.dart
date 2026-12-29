@@ -6,9 +6,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:f_term/src/common/services/terminal_service.dart';
 
 class MockTerminalService extends Mock implements TerminalService {}
+
 class MockTerminalRepository extends Mock implements TerminalRepository {}
-
-
 
 void main() {
   group('TerminalRepository Test', () {
